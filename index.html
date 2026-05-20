@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AuraX</title>
+  <link rel="stylesheet" href="css/aurax.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/lua/lua.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════ TITLEBAR ═══════════ -->
+  <div class="titlebar" id="titlebar">
+    <div class="titlebar-left">
+      <div class="logo-wrap">
+        <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 3L29 26H3L16 3Z" stroke="url(#lg1)" stroke-width="2" fill="none"/>
+          <path d="M16 10L23 23H9L16 10Z" fill="url(#lg2)" opacity="0.6"/>
+          <circle cx="16" cy="16" r="3" fill="url(#lg1)"/>
+          <defs>
+            <linearGradient id="lg1" x1="3" y1="3" x2="29" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="9" y1="10" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text">Aura<span class="logo-x">X</span></span>
+      </div>
+      <span class="version-badge">v1.0</span>
+    </div>
+    <div class="titlebar-center" id="drag-region"></div>
+    <div class="titlebar-right">
+      <button class="tb-btn" id="btn-minimize" title="Minimizar">&#8211;</button>
+      <button class="tb-btn" id="btn-maximize" title="Maximizar">&#9633;</button>
+      <button class="tb-btn danger" id="btn-close" title="Fechar">&#10005;</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ MAIN LAYOUT ═══════════ -->
+  <div class="app-layout">
+
+    <!-- ═══ LEFT SIDEBAR (nav icons) ═══ -->
+    <aside class="sidebar">
+      <button class="sb-icon active" data-panel="editor" title="Editor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+        </svg>
+      </button>
+      <button class="sb-icon" data-panel="scripthub" title="ScriptHub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+      <button class="sb-icon" data-panel="settings" title="Configurações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <div class="sb-spacer"></div>
+      <div class="sb-status-dot" id="status-dot" title="Desconectado"></div>
+    </aside>
+
+    <!-- ═══ PANELS CONTAINER ═══ -->
+    <div class="panels-wrap">
+
+      <!-- ══ PANEL: EDITOR ══ -->
+      <div class="panel active" id="panel-editor">
+
+        <!-- Tab bar -->
+        <div class="tabbar" id="tabbar">
+          <div class="tabs-list" id="tabs-list">
+            <!-- tabs rendered by JS -->
+          </div>
+          <button class="tab-add-btn" id="tab-add" title="Nova aba">+</button>
+        </div>
+
+        <!-- Editor area -->
+        <div class="editor-wrap" id="editor-wrap">
+          <textarea id="cm-editor"></textarea>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button class="tool-btn execute" id="btn-execute">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+              Executar
+            </button>
+            <button class="tool-btn" id="btn-clear">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+              </svg>
+              Limpar
+            </button>
+            <button class="tool-btn" id="btn-copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copiar
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <button class="tool-btn attach" id="btn-attach">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+              Attach
+            </button>
+            <div class="line-count" id="line-count">Linha 1, Col 1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PANEL: SCRIPTHUB ══ -->
+      <div class="panel" id="panel-scripthub">
+        <div class="sh-topbar">
+          <span class="sh-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            ScriptHub
+          </span>
+          <button class="sh-reload" id="sh-reload" title="Recarregar">↺</button>
+        </div>
+        <iframe
+          id="scripthub-frame"
+          src="https://scripthub.net"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <!-- ══ PANEL: SETTINGS ══ -->
+      <div class="panel" id="panel-settings">
+        <div class="settings-wrap">
+          <h2 class="settings-title">Configurações</h2>
+
+          <div class="setting-group">
+            <label class="sg-label">Tema do editor</label>
+            <select id="theme-select" class="sg-select">
+              <option value="default">Padrão (Escuro)</option>
+              <option value="dracula">Dracula</option>
+              <option value="monokai">Monokai</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label class="sg-label">Tamanho da fonte</label>
+            <input type="range" id="font-size-range" min="10" max="22" value="14" class="sg-range"/>
+            <span id="font-size-val">14px</span>
+          </div>
+
+          <div class="setting-group">
+            <label class="sg-label">Cor de destaque</label>
+            <div class="accent-swatches">
+              <button class="swatch active" data-color="#a78bfa" style="background:#a78bfa"></button>
+              <button class="swatch" data-color="#38bdf8" style="background:#38bdf8"></button>
+              <button class="swatch" data-color="#f472b6" style="background:#f472b6"></button>
+              <button class="swatch" data-color="#34d399" style="background:#34d399"></button>
+              <button class="swatch" data-color="#fb923c" style="background:#fb923c"></button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="sg-label">Auto-fechar colchetes</label>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="toggle-brackets" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group">
+            <label class="sg-label">Animações</label>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="toggle-anim" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-footer">
+            <span>AuraX v1.0 &mdash; PandoraX</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end panels-wrap -->
+  </div><!-- end app-layout -->
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/aurax.js"></script>
+</body>
+</html>
